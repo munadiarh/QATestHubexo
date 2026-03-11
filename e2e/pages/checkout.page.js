@@ -17,6 +17,16 @@ class CheckoutPage {
 		await this.page.click('[data-test="finish"]');
 	}
 
+	async getErrorText({ timeout = 5000 } = {}) {
+		const errorLocator = this.page.locator('[data-test="error"]');
+		try {
+			await errorLocator.waitFor({ state: 'visible', timeout });
+		} catch {
+			return null;
+		}
+		return errorLocator.textContent();
+	}
+
 	async getConfirmationMessage() {
 		return (await this.page.textContent('.complete-header')).trim();
 	}

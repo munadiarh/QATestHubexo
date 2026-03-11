@@ -40,4 +40,19 @@ test.describe('Sauce Demo add to cart + checkout', () => {
 		await checkoutPage.backHome();
 		await expect(loginPage.page).toHaveURL(INVENTORY_URL);
 	});
+
+	test('checkout shows an error when required fields are missing', async ({ loginPage, inventoryPage, cartPage, checkoutPage }) => {
+		await loginPage.goto();
+		await loginPage.login(standardUser, password);
+
+		await inventoryPage.addFirstItemToCart();
+		await inventoryPage.goToCart();
+		await cartPage.checkout();
+
+		// Continue without filling required shipping information
+		await checkoutPage.continue();
+
+		const errorText = await checkoutPage.getErrorText();
+		await expect(errorText).toContain('Error');
+	});
 });
